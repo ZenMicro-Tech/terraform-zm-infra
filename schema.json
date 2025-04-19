@@ -1,0 +1,105 @@
+{
+    "info": {
+        "description": "API for infrastructure management actions",
+        "title": "Infrastructure AI API",
+        "version": "1.0.0"
+    },
+    "openapi": "3.0.0",
+    "paths": {
+        "/get-information": {
+            "post": {
+                "description": "Retrieves information about cloud services, best practices, or other infrastructure topics",
+                "operationId": "getInformation",
+                "parameters": [
+                    {
+                        "description": "The infrastructure topic to get information about",
+                        "in": "query",
+                        "name": "topic",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "result": {
+                                            "description": "The requested information",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Information about the requested topic"
+                    }
+                },
+                "summary": "Get information about a specific infrastructure topic"
+            }
+        },
+        "/process-data": {
+            "post": {
+                "description": "Processes data related to infrastructure resources",
+                "operationId": "processData",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "items": {
+                                        "items": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "type": "array"
+                                    }
+                                },
+                                "required": [
+                                    "items"
+                                ],
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "processedCount": {
+                                            "type": "integer"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Data processing results"
+                    }
+                },
+                "summary": "Process infrastructure data"
+            }
+        }
+    }
+}

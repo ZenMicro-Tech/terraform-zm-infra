@@ -13,7 +13,7 @@ variable "app_name" {
 variable "container_image" {
   description = "Container image to deploy"
   type        = string
-  default     = "ghcr.io/zenmicro-tech/genai-infrastructure-chatbot-next:latest"
+  default     = "ghcr.io/zenmicro-tech/genai-infrastructure-chatbot-next:sha-e29d4dc"
 }
 
 variable "container_port" {
@@ -114,6 +114,18 @@ variable "environment_variables" {
     {
       name  = "BEDROCK_MODEL_ID"
       value = "anthropic.claude-3-5-sonnet-20240620-v1:0"
+    },
+    {
+      name  = "BEDROCK_AGENT_ID"
+      value = "96JOHG7JPT"
+    },
+    {
+      name  = "BEDROCK_AGENT_ALIAS_ID"
+      value = "VOTF2VIEDL"
+    },
+    {
+      name  = "AWS_REGION"
+      value = "us-east-1"
     }
   ]
 }

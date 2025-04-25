@@ -50,21 +50,6 @@ resource "azurerm_container_app" "app" {
      cpu    = 0.25
       memory = "0.5Gi"
 
-      env {
-        name  = "AUTH0_CLIENT_ID"
-        value = var.auth0_client_id
-      }
-      
-      env {
-        name  = "AUTH0_CLIENT_SECRET"
-        value = var.auth0_client_secret
-      }
-      
-      env {
-        name  = "AUTH0_SECRET"
-        value = var.auth0_secret
-      }
-      
       # AWS Credentials for Bedrock access
       env {
         name        = "AWS_ACCESS_KEY_ID"
@@ -76,9 +61,20 @@ resource "azurerm_container_app" "app" {
         secret_name = "aws-secret-access-key"
       }
       
+      # Add Auth0 credentials as environment variables using secrets
       env {
-        name  = "AWS_REGION"
-        value = "us-east-1"
+        name        = "AUTH0_CLIENT_ID"
+        secret_name = "auth0-client-id"
+      }
+      
+      env {
+        name        = "AUTH0_CLIENT_SECRET"
+        secret_name = "auth0-client-secret"
+      }
+      
+      env {
+        name        = "AUTH0_SECRET"
+        secret_name = "auth0-secret"
       }
       
       # Add non-sensitive environment variables
@@ -127,6 +123,22 @@ resource "azurerm_container_app" "app" {
   secret {
     name  = "aws-secret-access-key"
     value = aws_iam_access_key.bedrock_access_key.secret
+  }
+  
+  # Add Auth0 credentials as secrets
+  secret {
+    name  = "auth0-client-id"
+    value = var.auth0_client_id
+  }
+  
+  secret {
+    name  = "auth0-client-secret"
+    value = var.auth0_client_secret
+  }
+  
+  secret {
+    name  = "auth0-secret"
+    value = var.auth0_secret
   }
 }
 

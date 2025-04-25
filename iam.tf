@@ -12,7 +12,7 @@ resource "aws_iam_role" "bedrock_role" {
         Action = "sts:AssumeRole"
         Effect = "Allow"
         Principal = {
-          AWS = "*" # Will be restricted by direct access key usage
+          AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:user/${aws_iam_user.bedrock_user.name}"
         }
       }
     ]
@@ -23,30 +23,23 @@ resource "aws_iam_role" "bedrock_role" {
   }
 }
 
-# Create Bedrock policy for Amazon Nova Pro access
+# Get current AWS account ID
+data "aws_caller_identity" "current" {}
+
+# Create Bedrock policy for Amazon Nova Pro access - limited scope
 resource "aws_iam_policy" "bedrock_policy" {
   name        = "${var.app_name}-bedrock-policy"
-  description = "Policy to allow access to Bedrock Amazon Nova Pro model"
+  description = "Policy to allow access to Bedrock Amazon Nova Pro model with least privilege"
   
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
         Action = [
-          "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream"
+          "bedrock:InvokeModel"
         ]
         Effect = "Allow"
         Resource = "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0"
-      },
-      {
-        Action = [
-          "bedrock:GetModelInvocationLoggingConfiguration",
-          "bedrock:ListFoundationModels",
-          "bedrock:ListTagsForResource"
-        ]
-        Effect = "Allow"
-        Resource = "*"
       }
     ]
   })
@@ -68,7 +61,7 @@ resource "aws_iam_access_key" "bedrock_access_key" {
   user = aws_iam_user.bedrock_user.name
 }
 
-# Create a policy for direct Bedrock access
+# Create a policy for direct Bedrock access with least privilege
 resource "aws_iam_user_policy" "bedrock_direct_access" {
   name = "genai-infrastructure-chatbot-bedrock-direct-policy"
   user = aws_iam_user.bedrock_user.name
@@ -76,13 +69,11 @@ resource "aws_iam_user_policy" "bedrock_direct_access" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      # Foundation model access
+      # Foundation model access - limited to specific models
       {
         Action = [
           "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream",
-          "bedrock-runtime:InvokeModel",
-          "bedrock-runtime:InvokeModelWithResponseStream"
+          "bedrock-runtime:InvokeModel"
         ]
         Effect = "Allow"
         Resource = [
@@ -90,45 +81,18 @@ resource "aws_iam_user_policy" "bedrock_direct_access" {
           "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20240620-v1:0"
         ]
       },
-      # General Bedrock permissions
+      # Limited reading permissions - only what's needed for model discovery
       {
         Action = [
-          "bedrock:GetModelInvocationLoggingConfiguration",
-          "bedrock:ListFoundationModels",
-          "bedrock:ListTagsForResource",
-          "bedrock:ListCustomModels"
+          "bedrock:ListFoundationModels"
         ]
         Effect = "Allow"
         Resource = "*"
       },
-      # Full agent permissions - comprehensive set
+      # Specific agent permissions - only for the exact agent being used
       {
         Action = [
           "bedrock:InvokeAgent",
-          "bedrock-agent:InvokeAgent",
-          "bedrock-agent-runtime:InvokeAgent",
-          "bedrock-agent-runtime:*",
-          "bedrock:GetAgent",
-          "bedrock:GetAgentAction",
-          "bedrock:GetAgentActionGroup",
-          "bedrock:GetAgentAlias",
-          "bedrock:GetAgentKnowledgeBase",
-          "bedrock:GetAgentVersion",
-          "bedrock:ListAgentActionGroups",
-          "bedrock:ListAgentAliases",
-          "bedrock:ListAgentKnowledgeBases",
-          "bedrock:ListAgentVersions",
-          "bedrock:ListAgents",
-          "bedrock-agent-runtime:RetrieveAndGenerate",
-          "bedrock-agent-runtime:Retrieve",
-          "bedrock-agent-runtime:StartIngestionJob"
-        ]
-        Effect = "Allow"
-        Resource = "*"
-      },
-      # Specific agent permissions for exact agent and alias
-      {
-        Action = [
           "bedrock-agent-runtime:InvokeAgent"
         ]
         Effect = "Allow"
@@ -141,7 +105,7 @@ resource "aws_iam_user_policy" "bedrock_direct_access" {
   })
 }
 
-# Attach policy to allow assuming the bedrock role
+# Attach policy to allow assuming the bedrock role - with specific resource
 resource "aws_iam_user_policy" "assume_role_policy" {
   name = "${var.app_name}-assume-role-policy"
   user = aws_iam_user.bedrock_user.name
@@ -184,24 +148,21 @@ resource "aws_iam_role" "app_role" {
 
 resource "aws_iam_policy" "bedrock_policy_app" {
   name        = "${var.app_name}-bedrock-policy-app"
-  description = "Policy to allow access to Bedrock Amazon Nova Pro model"
+  description = "Policy to allow access to Bedrock Amazon Nova Pro model with least privilege"
   
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
         Action = [
-          "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream"
+          "bedrock:InvokeModel"
         ]
         Effect = "Allow"
         Resource = "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0"
       },
       {
         Action = [
-          "bedrock:GetModelInvocationLoggingConfiguration",
-          "bedrock:ListFoundationModels",
-          "bedrock:ListTagsForResource"
+          "bedrock:ListFoundationModels"
         ]
         Effect = "Allow"
         Resource = "*"

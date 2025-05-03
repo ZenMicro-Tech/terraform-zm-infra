@@ -50,39 +50,44 @@ resource "aws_iam_policy" "bedrock_agent_lambda_policy" {
   })
 }
 
-# Policy document for Bedrock agent model access
-data "aws_iam_policy_document" "bedrock_agent_model_policy_doc" {
-  statement {
-    actions = [
-      "bedrock:InvokeModel",
-      "bedrock:InvokeModelWithResponseStream",
-      "bedrock:RetrieveAndGenerate",
-      "bedrock:Converse"
-    ]
-    effect = "Allow"
-    resources = [
-      "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20241022-v2:0",
-      "arn:aws:bedrock:us-east-1:*:knowledge-base/*",
-      "arn:aws:bedrock:us-east-1:*:agent-alias/*"
-    ]
-  }
-}
+# # Policy document for Bedrock agent model access
+# data "aws_iam_policy_document" "bedrock_agent_model_policy_doc" {
+#   statement {
+#     actions = [
+#       "bedrock:InvokeModel",
+#       "bedrock:InvokeModelWithResponseStream",
+#       "bedrock:RetrieveAndGenerate",
+#       "bedrock:Converse",
+#       "bedrock:GetInferenceProfile",
+#       "bedrock:ListInferenceProfiles",
+#       "bedrock:UseInferenceProfile"
+#     ]
+#     effect = "Allow"
+#     resources = [
+#       "arn:aws:bedrock:us-east-1::foundation-model/us.anthropic.claude-3-7-sonnet-20250219-v1:0",
+#       "arn:aws:bedrock:us-east-1:317854062222:inference-profile/us.anthropic.claude-3-7-sonnet-20250219-v1:0",
+#       "arn:aws:bedrock:us-east-1:*:knowledge-base/*",
+#       "arn:aws:bedrock:us-east-1:*:agent-alias/*"
+#     ]
+#   }
+# }
 
-# Create a new policy with a versioned name to avoid conflicts
-resource "aws_iam_policy" "bedrock_agent_claude_policy" {
-  name        = "${var.app_name}-bedrock-agent-claude-policy"
-  description = "Policy to allow Bedrock agent to access Claude 3.5 Sonnet model"
-  policy      = data.aws_iam_policy_document.bedrock_agent_model_policy_doc.json
-}
 
-# Create a new attachment for the new policy
-resource "aws_iam_role_policy_attachment" "bedrock_agent_claude_attachment" {
+
+resource "aws_iam_role_policy_attachment" "bedrock_agent_fullaccess" {
   role       = aws_iam_role.bedrock_agent_role.name
-  policy_arn = aws_iam_policy.bedrock_agent_claude_policy.arn
-  
-  # Attach the new policy before trying to detach the old one
-  depends_on = [aws_iam_policy.bedrock_agent_claude_policy]
+  policy_arn = "arn:aws:iam::aws:policy/AmazonBedrockFullAccess"
 }
+
+
+# # Create a new attachment for the new policy
+# resource "aws_iam_role_policy_attachment" "bedrock_agent_claude_attachment" {
+#   role       = aws_iam_role.bedrock_agent_role.name
+#   policy_arn = aws_iam_policy.bedrock_agent_claude_policy.arn
+  
+#   # Attach the new policy before trying to detach the old one
+#   depends_on = [aws_iam_policy.bedrock_agent_claude_policy]
+# }
 
 # This uses a direct ARN string instead of a reference to the policy resource
 # This way Terraform won't try to manage or delete the old policy
@@ -127,7 +132,7 @@ resource "aws_iam_role_policy_attachment" "bedrock_agent_logs_attachment" {
 resource "aws_bedrockagent_agent" "infrastructure_agent" {
   agent_name              = "${var.app_name}-agent"
   agent_resource_role_arn = aws_iam_role.bedrock_agent_role.arn
-  foundation_model        = "anthropic.claude-3-5-sonnet-20241022-v2:0"
+  foundation_model        = "us.anthropic.claude-3-7-sonnet-20250219-v1:0"
   description             = "An agent for infrastructure management and DevOps assistance"
   
   instruction = <<-EOT
@@ -442,10 +447,6 @@ resource "aws_bedrockagent_agent_alias" "production" {
   agent_id         = aws_bedrockagent_agent.infrastructure_agent.id
   agent_alias_name = "production"
   description      = "Production version of the infrastructure agent"
-  
-  # routing_configuration {
-  #   agent_version = var.bedrock_agent_version == "DRAFT" ? "DRAFT" : aws_bedrockagent_agent_version.agent_version[0].agent_version
-  # }
 
   # Make sure the alias is created after the agent version
   depends_on = [

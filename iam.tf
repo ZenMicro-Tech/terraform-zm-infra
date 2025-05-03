@@ -98,7 +98,8 @@ resource "aws_iam_user_policy" "bedrock_direct_access" {
         Effect = "Allow"
         Resource = [
           "arn:aws:bedrock:us-east-1:317854062222:agent/96JOHG7JPT",
-          "arn:aws:bedrock:us-east-1:317854062222:agent-alias/96JOHG7JPT/VOTF2VIEDL"
+          "arn:aws:bedrock:us-east-1:317854062222:agent-alias/96JOHG7JPT/VOTF2VIEDL",
+          "arn:aws:bedrock:us-east-1:317854062222:agent-alias/96JOHG7JPT/TSTALIASID"
         ]
       }
     ]

@@ -121,7 +121,7 @@ variable "environment_variables" {
     },
     {
       name  = "BEDROCK_AGENT_ALIAS_ID"
-      value = "VOTF2VIEDL"
+      value = "TSTALIASID"
     },
     {
       name  = "AWS_REGION"

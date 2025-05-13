@@ -95,6 +95,7 @@ def lambda_handler(event, context):
         dict: Results from the AWS API call or error information
     """
     logger.info("Event received: %s", json.dumps(event))
+    logger.info("Lambda context: %s", str(vars(context)))
     
     # Extract request details
     api_path = event.get('apiPath', '')
@@ -116,13 +117,47 @@ def lambda_handler(event, context):
     operation = param_dict.get('operation')
     account_id = param_dict.get('account_id', '317854062222')
     
-    # Get params from request body
-    params = request_body.get('params', {})
+    # Get params from request body according to the actual format sent by Bedrock agent
+    params = {}
+    
+    # Log the full request body structure for debugging
+    logger.info(f"Request body structure: {json.dumps(request_body, default=str)}")
+    
+    # Check if request body exists and has the expected Bedrock agent structure
+    if request_body and isinstance(request_body, dict):
+        # Case 1: Bedrock agent sends a nested structure with content->application/json->properties
+        if 'content' in request_body and 'application/json' in request_body['content']:
+            properties = request_body['content']['application/json'].get('properties', [])
+            
+            # Find the params property in the properties array
+            for prop in properties:
+                if prop.get('name') == 'params' and 'value' in prop:
+                    param_value = prop['value']
+                    # If the value is a string, parse it as JSON
+                    if isinstance(param_value, str):
+                        try:
+                            params = json.loads(param_value)
+                            logger.info(f"Successfully parsed params from Bedrock agent format: {json.dumps(params, default=str)}")
+                        except json.JSONDecodeError:
+                            logger.warning(f"Failed to parse params value as JSON: {param_value}")
+                    # If it's already an object, use it directly
+                    elif isinstance(param_value, dict):
+                        params = param_value
+        # Case 2: Direct params object in request body (our original expected format)
+        elif 'params' in request_body:
+            params = request_body.get('params', {})
+    
+    # Fall back to 'params' in query parameters if not in body
     if not params and 'params' in param_dict:
         try:
             params = json.loads(param_dict['params'])
+            logger.info(f"Using params from query parameters: {json.dumps(params, default=str)}")
         except (json.JSONDecodeError, TypeError):
+            logger.warning(f"Failed to parse params from query parameter: {param_dict.get('params')}")
             params = {}
+    
+    # Log the final params that will be used
+    logger.info(f"Final params to be used: {json.dumps(params, default=str)}")
     
     # Validate required parameters
     if not service:
@@ -156,6 +191,8 @@ def lambda_handler(event, context):
     try:
         # Get boto3 client for the specified service and account
         client = get_boto3_client(service, region, account_id)
+
+        logger.info(f"Executed {service}.{operation} in {region} with parameters: {json.dumps(params, default=str)}")
         
         # Execute the requested AWS operation
         result = execute_aws_operation(client, operation, params)
@@ -178,6 +215,9 @@ def lambda_handler(event, context):
             }
         }
         
+        # Log the actual parameters used for the operation
+        
+        logger.info(f"Result: {json.dumps(response, default=str)}")
         logger.info("Operation completed successfully")
         return response
         

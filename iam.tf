@@ -123,6 +123,66 @@ resource "aws_iam_user_policy" "assume_role_policy" {
   })
 }
 
+# Lambda execution role policy management permissions for Bedrock user
+resource "aws_iam_user_policy" "lambda_policy_management" {
+  name = "${var.app_name}-lambda-policy-management"
+  user = aws_iam_user.bedrock_user.name
+  
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "iam:AttachRolePolicy",
+          "iam:PutRolePolicy",
+          "iam:CreatePolicy",
+          "iam:DetachRolePolicy",
+          "iam:DeleteRolePolicy"
+        ]
+        Effect   = "Allow"
+        Resource = aws_iam_role.lambda_execution_role.arn
+      },
+      {
+        Action = [
+          "iam:CreatePolicy",
+          "iam:CreatePolicyVersion"
+        ]
+        Effect   = "Allow"
+        Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/${var.app_name}-lambda-*"
+      },
+      {
+        Action = [
+          "iam:ListPolicies",
+          "iam:GetPolicy",
+          "iam:GetPolicyVersion",
+          "iam:ListRolePolicies",
+          "iam:ListAttachedRolePolicies",
+          "iam:GetRolePolicy"
+        ]
+        Effect   = "Allow"
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+# Allow Bedrock user to assume the Lambda execution role
+resource "aws_iam_user_policy" "assume_lambda_role_policy" {
+  name = "${var.app_name}-assume-lambda-role-policy"
+  user = aws_iam_user.bedrock_user.name
+  
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Resource = aws_iam_role.lambda_execution_role.arn
+      }
+    ]
+  })
+}
+
 resource "aws_iam_role" "app_role" {
   name = "${var.app_name}-role"
 

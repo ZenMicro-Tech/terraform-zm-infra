@@ -1,0 +1,3 @@
+# Dependencies for time function Lambda
+# No dependencies required - using only standard library
+# No boto3 required - following principle of least privilege

@@ -62,16 +62,16 @@ resource "aws_iam_role_policy_attachment" "lambda_basic_execution_attachment" {
   policy_arn = aws_iam_policy.lambda_basic_execution.arn
 }
 
-# Create a hash of all files in the lambda/src directory
+# Create a hash of all files in the lambda/aws_function directory
 locals {
-  lambda_src_path = "${path.module}/lambda/src"
+  lambda_src_path = "${path.module}/lambda/aws_function"
   lambda_src_files = fileset(local.lambda_src_path, "**/*.py")
 }
 
 # Archive file for Lambda function code
 data "archive_file" "lambda_zip" {
   type        = "zip"
-  output_path = "${path.module}/lambda/lambda_function.zip"
+  output_path = "${path.module}/lambda/build/aws_function.zip"
   source_dir  = local.lambda_src_path
   
   # This ensures the archive is recreated when source files change
@@ -84,7 +84,7 @@ resource "aws_lambda_function" "agent_action_function" {
   filename         = data.archive_file.lambda_zip.output_path
   source_code_hash = data.archive_file.lambda_zip.output_base64sha256  # This will trigger redeployment when code changes
   role             = aws_iam_role.lambda_execution_role.arn
-  handler          = "lambda_function.lambda_handler"
+  handler          = "src/lambda_function.lambda_handler"
   runtime          = "python3.12"
   timeout          = 30
   memory_size      = 256

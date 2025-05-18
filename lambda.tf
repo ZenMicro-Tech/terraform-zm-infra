@@ -65,7 +65,8 @@ resource "aws_iam_role_policy_attachment" "lambda_basic_execution_attachment" {
 # Create a hash of all files in the lambda/aws_function directory
 locals {
   lambda_src_path = "${path.module}/lambda/aws_function"
-  lambda_src_files = fileset(local.lambda_src_path, "**/*.py")
+  # Include all files (not just Python files) to pick up the installed packages
+  lambda_src_files = fileset(local.lambda_src_path, "**/*")
 }
 
 # Archive file for Lambda function code
@@ -93,7 +94,16 @@ resource "aws_lambda_function" "agent_action_function" {
     variables = {
       APP_NAME = var.app_name,
       AWS_ACCOUNT_ID = data.aws_caller_identity.current.account_id,
-      CROSS_ACCOUNT_ROLE_NAME = "CrossAccountAccessRole"
+      CROSS_ACCOUNT_ROLE_NAME = "CrossAccountAccessRole",
+      # Extract domain from AUTH0_ISSUER_BASE_URL by removing "https://"
+      AUTH0_DOMAIN = replace(
+        [for env in var.environment_variables : env.value if env.name == "AUTH0_ISSUER_BASE_URL"][0],
+        "https://", ""
+      ),
+      # Get AUTH0_AUDIENCE from the environment_variables list
+      AUTH0_AUDIENCE = [for env in var.environment_variables : env.value if env.name == "AUTH0_AUDIENCE"][0],
+      # DynamoDB table name for user account lookup
+      DYNAMODB_USER_TABLE_NAME = aws_dynamodb_table.zenmicro_users.name
     }
   }
   

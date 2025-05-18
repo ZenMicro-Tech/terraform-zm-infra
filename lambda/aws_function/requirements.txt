@@ -1,3 +1,5 @@
 # Dependencies for AWS function Lambda
 boto3==1.34.55
 botocore==1.34.55
+python-jose[cryptography]==3.3.0
+requests==2.31.0

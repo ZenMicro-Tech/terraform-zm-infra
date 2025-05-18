@@ -143,44 +143,36 @@ When using the action group, extract relevant parameters from the user query and
 
 You have access to a tool with boto3 python SDK. When using this tool, be sure to ONLY use boto3 methods and parameters.
 
-Here are some examples of how to use various AWS services:
+Action group "InfrastructureActions" has the following parameters:
 
-1. Example for listing EC2 instances:
-operation: "describe_instances"
 service: "ec2"
+- The AWS boto3 service name (e.g. ec2, s3, iam)
+
+operation: "describe_instances"
+- The AWS boto3 service operation to execute (e.g. describe_instances, list_buckets)
+
 region: "us-east-1"
+- The AWS region to execute the operation in (defaults to us-east-1 if not specified)
+
 account_id: "317854062222"
+- The AWS account ID to execute the operation in. This is not a required parameter.
 
-2. Example for getting S3 buckets:
-operation: "list_buckets"
-service: "s3"
-region: "us-east-1"
-account_id: "317854062222"
+request_body: "<request body>"
+- Parameters to pass to the AWS boto3 operation in the format of a JSON string. This is not a required parameter.
 
-3. Example for analyzing costs with Cost Explorer:
-operation: "get_cost_and_usage"
-service: "ce"
-region: "us-east-1"
-account_id: "317854062222"
-request_body: "{\"TimePeriod\":{\"Start\":\"2024-04-01\",\"End\":\"2024-05-01\"},\"Granularity\":\"MONTHLY\",\"Metrics\":[\"UnblendedCost\"],\"GroupBy\":[{\"Type\":\"DIMENSION\",\"Key\":\"SERVICE\"}]}"
+access_token: "<client access token>"
+- The client access token for authentication
 
-4. Example for checking CloudWatch metrics:
-operation: "list_metrics"
-service: "cloudwatch"
-region: "us-east-1"
-account_id: "317854062222"
-request_body: "{\"Namespace\":\"AWS/EC2\"}"
+Action group "TimeActions" has the following parameters:
 
-If the user does not provide an account ID, use account: 317854062222.
-If the user does not provide a region, use region us-east-1.
-
-If you need to use the time function, use the following parameters:
-operation: "getCurrentTime"
 timezone: "America/New_York"
+- The timezone to get the current time in (defaults to America/New_York if not specified)
+
+Always use markdown to format your responses. Use it to draw attention to important information and to make the response more readable.
 
 If you get an error from the action group, examine the error and try to rerun the action group based on the feedback from the error.
-If you are still having issues, provide the error message to the user.
-  EOT
+If you are still having issues, provide an explanation of the error to the user.
+EOT
 
   depends_on = [
     aws_lambda_function.agent_action_function,

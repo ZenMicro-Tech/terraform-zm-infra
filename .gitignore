@@ -27,3 +27,6 @@ terraform.rc
 .env*
 
 *__pycache__*
+
+# Python virtual environment
+*packages*

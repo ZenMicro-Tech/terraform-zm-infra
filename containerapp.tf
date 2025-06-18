@@ -1,5 +1,62 @@
 ### Azure Container Apps Configuration ###
 
+locals {
+  processed_environment_variables = [
+    {
+      name  = "AUTH0_BASE_URL"
+      value = "https://${var.domain_prefix}.zenmicro.tech"
+    },
+    {
+      name  = "AUTH0_ISSUER_BASE_URL"
+      value = var.auth0_issuer_base_url
+    },
+    {
+      name  = "AUTH0_AUDIENCE"
+      value = var.auth0_audience
+    },
+    {
+      name  = "BEDROCK_MODEL_ID"
+      value = var.bedrock_model_id
+    },
+    {
+      name  = "BEDROCK_AGENT_ID"
+      value = aws_bedrockagent_agent.infrastructure_agent.id
+    },
+    {
+      name  = "BEDROCK_AGENT_ALIAS_ID"
+      value = var.bedrock_agent_alias_id
+    },
+    {
+      name  = "AWS_REGION"
+      value = var.aws_region_env
+    },
+    {
+      name  = "NEXT_PUBLIC_CLOUDFORMATION_TEMPLATE_URL"
+      value = "https://${aws_s3_bucket.cloudformation_templates.bucket}.s3.${var.aws_region_env}.amazonaws.com/${aws_s3_object.create_role_template.key}"
+    },
+    {
+      name  = "NEXT_PUBLIC_PAYPAL_BASIC_PLAN_ID"
+      value = var.paypal_basic_plan_id
+    },
+    {
+      name  = "NEXT_PUBLIC_PAYPAL_STANDARD_PLAN_ID"
+      value = var.paypal_standard_plan_id
+    },
+    {
+      name  = "NEXT_PUBLIC_PAYPAL_PREMIUM_PLAN_ID"
+      value = var.paypal_premium_plan_id
+    },
+    {
+      name  = "NEXT_PUBLIC_PAYPAL_CLIENT_ID"
+      value = var.paypal_client_id
+    },
+    {
+      name  = "PAYPAL_CLIENT_ID"
+      value = var.paypal_client_id
+    }
+  ]
+}
+
 # Resource Group for Container Apps
 resource "azurerm_resource_group" "rg" {
   name     = "${var.app_name}-rg"
@@ -77,9 +134,20 @@ resource "azurerm_container_app" "app" {
         secret_name = "auth0-secret"
       }
       
+      # Add PayPal credentials as environment variables using secrets
+      env {
+        name        = "PAYPAL_CLIENT_ID"
+        secret_name = "paypal-client-id"
+      }
+      
+      env {
+        name        = "PAYPAL_SECRET"
+        secret_name = "paypal-secret"
+      }
+      
       # Add non-sensitive environment variables
       dynamic "env" {
-        for_each = var.environment_variables
+        for_each = local.processed_environment_variables
         content {
           name  = env.value.name
           value = env.value.value
@@ -139,6 +207,17 @@ resource "azurerm_container_app" "app" {
   secret {
     name  = "auth0-secret"
     value = var.auth0_secret
+  }
+  
+  # Add PayPal credentials as secrets
+  secret {
+    name  = "paypal-client-id"
+    value = var.paypal_client_id
+  }
+  
+  secret {
+    name  = "paypal-secret"
+    value = var.paypal_secret
   }
 }
 

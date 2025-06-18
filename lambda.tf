@@ -96,12 +96,9 @@ resource "aws_lambda_function" "agent_action_function" {
       AWS_ACCOUNT_ID = data.aws_caller_identity.current.account_id,
       CROSS_ACCOUNT_ROLE_NAME = "CrossAccountAccessRole",
       # Extract domain from AUTH0_ISSUER_BASE_URL by removing "https://"
-      AUTH0_DOMAIN = replace(
-        [for env in var.environment_variables : env.value if env.name == "AUTH0_ISSUER_BASE_URL"][0],
-        "https://", ""
-      ),
+      AUTH0_DOMAIN = replace(var.auth0_issuer_base_url, "https://", ""),
       # Get AUTH0_AUDIENCE from the environment_variables list
-      AUTH0_AUDIENCE = [for env in var.environment_variables : env.value if env.name == "AUTH0_AUDIENCE"][0],
+      AUTH0_AUDIENCE = var.auth0_audience,
       # DynamoDB table name for user account lookup
       DYNAMODB_USER_TABLE_NAME = aws_dynamodb_table.zenmicro_users.name
     }

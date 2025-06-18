@@ -7,13 +7,18 @@ variable "location" {
 variable "app_name" {
   description = "Name of the application"
   type        = string
-  default     = "genai-infrastructure-chatbot"
+}
+
+variable "domain_prefix" {
+  description = "Prefix for the domain name (e.g., 'app', 'app-dev')"
+  type        = string
+  default     = "app"
 }
 
 variable "container_image" {
   description = "Container image to deploy"
   type        = string
-  default     = "ghcr.io/zenmicro-tech/genai-infrastructure-chatbot-next:sha-e29d4dc"
+  default     = "ghcr.io/zenmicro-tech/genai-infrastructure-chatbot-next:sha-28e4086"
 }
 
 variable "container_port" {
@@ -91,41 +96,61 @@ variable "openai_api_key" {
   default     = "your-openai-api-key"
 }
 
+variable "paypal_client_id" {
+  description = "PayPal Client ID"
+  type        = string
+  sensitive   = true
+}
+
+variable "paypal_secret" {
+  description = "PayPal Secret"
+  type        = string
+  sensitive   = true
+}
+
 # Non-sensitive environment variables
-variable "environment_variables" {
-  description = "Environment variables for the container"
-  type        = list(object({
-    name  = string
-    value = string
-  }))
-  default = [
-    {
-      name  = "AUTH0_BASE_URL"
-      value = "https://app.zenmicro.tech"
-    },
-    {
-      name  = "AUTH0_ISSUER_BASE_URL"
-      value = "https://dev-efwzgaxh1vhku02k.us.auth0.com"
-    },
-    {
-      name  = "AUTH0_AUDIENCE"
-      value = "https://api.zenmicro.tech/"
-    },
-    {
-      name  = "BEDROCK_MODEL_ID"
-      value = "anthropic.claude-3-5-sonnet-20240620-v1:0"
-    },
-    {
-      name  = "BEDROCK_AGENT_ID"
-      value = "96JOHG7JPT"
-    },
-    {
-      name  = "BEDROCK_AGENT_ALIAS_ID"
-      value = "TSTALIASID"
-    },
-    {
-      name  = "AWS_REGION"
-      value = "us-east-1"
-    }
-  ]
+
+variable "auth0_issuer_base_url" {
+  description = "Auth0 Issuer Base URL"
+  type        = string
+  # default     = "https://dev-efwzgaxh1vhku02k.us.auth0.com"
+}
+
+variable "auth0_audience" {
+  description = "Auth0 Audience"
+  type        = string
+  #default     = "https://api.zenmicro.tech/"
+}
+
+variable "bedrock_model_id" {
+  description = "Bedrock Model ID"
+  type        = string
+  default     = "anthropic.claude-3-5-sonnet-20240620-v1:0"
+}
+
+variable "bedrock_agent_alias_id" {
+  description = "Bedrock Agent Alias ID"
+  type        = string
+  default     = "TSTALIASID"
+}
+
+variable "aws_region_env" {
+  description = "AWS Region for environment configuration (e.g., Bedrock, Lambda)"
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "paypal_basic_plan_id" {
+  description = "PayPal Basic Plan ID"
+  type        = string
+}
+
+variable "paypal_standard_plan_id" {
+  description = "PayPal Standard Plan ID"
+  type        = string
+}
+
+variable "paypal_premium_plan_id" {
+  description = "PayPal Premium Plan ID"
+  type        = string
 }

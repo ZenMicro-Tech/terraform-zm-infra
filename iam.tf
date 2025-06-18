@@ -53,7 +53,7 @@ resource "aws_iam_role_policy_attachment" "bedrock_policy_attachment" {
 
 # Create IAM user for programmatic access
 resource "aws_iam_user" "bedrock_user" {
-  name = "genai-infrastructure-chatbot-bedrock-user"
+  name = "${var.app_name}-bedrock-user"
 }
 
 # Create access keys for the IAM user
@@ -63,7 +63,7 @@ resource "aws_iam_access_key" "bedrock_access_key" {
 
 # Create a policy for direct Bedrock access with least privilege
 resource "aws_iam_user_policy" "bedrock_direct_access" {
-  name = "genai-infrastructure-chatbot-bedrock-direct-policy"
+  name = "${var.app_name}-bedrock-direct-policy"
   user = aws_iam_user.bedrock_user.name
   
   policy = jsonencode({

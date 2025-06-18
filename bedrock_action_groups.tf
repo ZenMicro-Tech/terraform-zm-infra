@@ -59,12 +59,12 @@ resource "aws_bedrockagent_agent_action_group" "infrastructure_actions" {
           required      = true
         }
         
-        # parameters {
-        #   map_block_key = "region"
-        #   type          = "string"
-        #   description   = "AWS region to execute the operation in (defaults to us-east-1 if not specified)"
-        #   required      = false
-        # }
+        parameters {
+          map_block_key = "region"
+          type          = "string"
+          description   = "AWS region to execute the operation in (defaults to us-east-1 if not specified)"
+          required      = false
+        }
         
         parameters {
           map_block_key = "account_id"

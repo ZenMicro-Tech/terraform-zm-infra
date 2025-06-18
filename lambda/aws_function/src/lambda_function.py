@@ -543,8 +543,8 @@ def lambda_handler(event, context):
                 'account_id': account_id if account_id else ''
             }
             
-            # Return in the exact format required by Bedrock agent with function schema
-            return {
+            # Prepare the response in the format required by Bedrock agent with function schema
+            response = {
                 'messageVersion': '1.0',
                 'response': {
                     'actionGroup': event.get('actionGroup', 'InfrastructureActions'),
@@ -560,6 +560,10 @@ def lambda_handler(event, context):
                 'sessionAttributes': event.get('sessionAttributes', {}),
                 'promptSessionAttributes': event.get('promptSessionAttributes', {})
             }
+            
+            # Log the response before returning
+            logger.info(f"Returning function response: {json.dumps(response, default=str)}")
+            return response
         else:  # OpenAPI format
             response = {
                 'messageVersion': '1.0',
@@ -597,7 +601,17 @@ def lambda_handler(event, context):
         if 'function' in event:  # Function schema format
             response = {
                 'messageVersion': '1.0',
-                'response': f"Error executing AWS operation: {str(e)}",
+                'response': {
+                    'actionGroup': event.get('actionGroup', 'InfrastructureActions'),
+                    'function': event.get('function', 'executeAwsOperation'),
+                    'functionResponse': {
+                        'responseBody': {
+                            'TEXT': {
+                                'body': f"Error executing AWS operation: {str(e)}"
+                            }
+                        }
+                    }
+                },
                 'sessionAttributes': event.get('sessionAttributes', {}),
                 'promptSessionAttributes': event.get('promptSessionAttributes', {})
             }

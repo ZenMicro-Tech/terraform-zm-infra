@@ -8,14 +8,14 @@ data "azurerm_dns_zone" "zm_dns_zone" {
 
 # Local variables
 locals {
-  domain_name = "app.zenmicro.tech"
+  domain_name = "${var.domain_prefix}.zenmicro.tech"
   environment_domain = replace(azurerm_container_app.app.latest_revision_fqdn, split(".", azurerm_container_app.app.latest_revision_fqdn)[0], azurerm_container_app.app.name)
   cname_fqdn = replace(azurerm_dns_cname_record.app_cname.fqdn, "/.$/", "")
 }
 
 # Create the main CNAME record pointing to the Container App domain
 resource "azurerm_dns_cname_record" "app_cname" {
-  name                = "app"
+  name                = var.domain_prefix
   zone_name           = data.azurerm_dns_zone.zm_dns_zone.name
   resource_group_name = "zenmicro-dns"
   ttl                 = 300
@@ -25,7 +25,7 @@ resource "azurerm_dns_cname_record" "app_cname" {
 # Add a TXT record for domain verification - this is required for custom domain validation
 # The verification code comes from the Container App, not the custom domain resource
 resource "azurerm_dns_txt_record" "app_domain_verification" {
-  name                = "asuid.app"
+  name                = "asuid.${var.domain_prefix}"
   zone_name           = data.azurerm_dns_zone.zm_dns_zone.name
   resource_group_name = "zenmicro-dns"
   ttl                 = 300

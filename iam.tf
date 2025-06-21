@@ -1,5 +1,18 @@
 ### AWS IAM for Bedrock Access from Azure Container App ###
 
+# Null resource for triggering credential recreation
+resource "null_resource" "credential_rotation_trigger" {
+  triggers = {
+    # Change this timestamp to force credential recreation
+    rotate_credentials = local.force_recreate_credentials
+  }
+}
+
+# Manual credential rotation trigger variable for forcing credential recreation
+locals {
+  force_recreate_credentials = timestamp()
+}
+
 # Create IAM role for Bedrock access
 resource "aws_iam_role" "bedrock_role" {
   name = "${var.app_name}-bedrock-role"
@@ -59,6 +72,13 @@ resource "aws_iam_user" "bedrock_user" {
 # Create access keys for the IAM user
 resource "aws_iam_access_key" "bedrock_access_key" {
   user = aws_iam_user.bedrock_user.name
+  
+  lifecycle {
+    replace_triggered_by = [
+      # This will recreate the access key when you change this timestamp
+      null_resource.credential_rotation_trigger.id
+    ]
+  }
 }
 
 # Create a policy for direct Bedrock access with least privilege
@@ -97,9 +117,9 @@ resource "aws_iam_user_policy" "bedrock_direct_access" {
         ]
         Effect = "Allow"
         Resource = [
-          "arn:aws:bedrock:us-east-1:317854062222:agent/96JOHG7JPT",
-          "arn:aws:bedrock:us-east-1:317854062222:agent-alias/96JOHG7JPT/VOTF2VIEDL",
-          "arn:aws:bedrock:us-east-1:317854062222:agent-alias/96JOHG7JPT/TSTALIASID"
+          "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent/${aws_bedrockagent_agent.infrastructure_agent.id}",
+          "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent-alias/${aws_bedrockagent_agent.infrastructure_agent.id}/${aws_bedrockagent_agent_alias.production.id}",
+          "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent-alias/${aws_bedrockagent_agent.infrastructure_agent.id}/TSTALIASID"
         ]
       }
     ]

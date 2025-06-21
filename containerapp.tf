@@ -53,6 +53,14 @@ locals {
     {
       name  = "PAYPAL_CLIENT_ID"
       value = var.paypal_client_id
+    },
+    {
+      name = "USER_TABLE"
+      value = aws_dynamodb_table.zenmicro_users.arn
+    },
+    {
+      name  = "LAMBDA_EXECUTION_ROLE_ARN"
+      value = aws_iam_role.lambda_execution_role.arn
     }
   ]
 }

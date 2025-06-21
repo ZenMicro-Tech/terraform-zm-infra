@@ -18,7 +18,7 @@ variable "domain_prefix" {
 variable "container_image" {
   description = "Container image to deploy"
   type        = string
-  default     = "ghcr.io/zenmicro-tech/genai-infrastructure-chatbot-next:sha-28e4086"
+  default     = "ghcr.io/zenmicro-tech/genai-infrastructure-chatbot-next:sha-2717c3f"
 }
 
 variable "container_port" {
@@ -129,7 +129,7 @@ variable "bedrock_model_id" {
 }
 
 variable "bedrock_agent_alias_id" {
-  description = "Bedrock Agent Alias ID"
+  description = "Bedrock Agent Alias ID for container app environment"
   type        = string
   default     = "TSTALIASID"
 }
@@ -153,4 +153,10 @@ variable "paypal_standard_plan_id" {
 variable "paypal_premium_plan_id" {
   description = "PayPal Premium Plan ID"
   type        = string
+}
+
+variable "credential_rotation_trigger" {
+  description = "Change this value to force recreation of AWS access credentials"
+  type        = string
+  default     = "2025-06-19-v1"
 }

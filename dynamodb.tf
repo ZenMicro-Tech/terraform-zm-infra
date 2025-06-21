@@ -50,6 +50,7 @@ resource "aws_iam_policy" "dynamodb_user_table_access" {
       {
         Effect = "Allow"
         Action = [
+          "dynamodb:DescribeTable",
           "dynamodb:GetItem",
           "dynamodb:PutItem",
           "dynamodb:UpdateItem",
@@ -71,6 +72,13 @@ resource "aws_iam_policy" "dynamodb_user_table_access" {
 # This allows the Lambda function to access the DynamoDB table
 resource "aws_iam_role_policy_attachment" "lambda_dynamodb_policy_attachment" {
   role       = aws_iam_role.lambda_execution_role.name
+  policy_arn = aws_iam_policy.dynamodb_user_table_access.arn
+}
+
+# Attach the policy to the Bedrock user
+# This allows the Bedrock user to access the DynamoDB table
+resource "aws_iam_user_policy_attachment" "bedrock_dynamodb_policy_attachment" {
+  user       = aws_iam_user.bedrock_user.name
   policy_arn = aws_iam_policy.dynamodb_user_table_access.arn
 }
 

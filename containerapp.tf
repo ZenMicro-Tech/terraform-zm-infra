@@ -39,8 +39,8 @@ locals {
       value = var.paypal_basic_plan_id
     },
     {
-      name  = "NEXT_PUBLIC_PAYPAL_STANDARD_PLAN_ID"
-      value = var.paypal_standard_plan_id
+      name  = "NEXT_PUBLIC_PAYPAL_BUSINESS_PLAN_ID"
+      value = var.paypal_business_plan_id
     },
     {
       name  = "NEXT_PUBLIC_PAYPAL_PREMIUM_PLAN_ID"
@@ -57,6 +57,10 @@ locals {
     {
       name = "USER_TABLE"
       value = aws_dynamodb_table.zenmicro_users.arn
+    },
+    {
+      name = "ACCOUNT_TABLE"
+      value = aws_dynamodb_table.zenmicro_aws_accounts.arn
     },
     {
       name  = "LAMBDA_EXECUTION_ROLE_ARN"

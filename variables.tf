@@ -18,7 +18,7 @@ variable "domain_prefix" {
 variable "container_image" {
   description = "Container image to deploy"
   type        = string
-  default     = "ghcr.io/zenmicro-tech/genai-infrastructure-chatbot-next:sha-2717c3f"
+  default     = "ghcr.io/zenmicro-tech/genai-infrastructure-chatbot-next:sha-f2215bd"
 }
 
 variable "container_port" {
@@ -145,8 +145,8 @@ variable "paypal_basic_plan_id" {
   type        = string
 }
 
-variable "paypal_standard_plan_id" {
-  description = "PayPal Standard Plan ID"
+variable "paypal_business_plan_id" {
+  description = "PayPal Business Plan ID"
   type        = string
 }
 

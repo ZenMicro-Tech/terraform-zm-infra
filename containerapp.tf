@@ -167,8 +167,8 @@ resource "azurerm_container_app" "app" {
       }
     }
 
-    min_replicas = 0
-    max_replicas = 5
+    min_replicas = var.min_replicas
+    max_replicas = var.max_replicas
   }
 
   ingress {

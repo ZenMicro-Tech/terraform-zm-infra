@@ -39,6 +39,18 @@ variable "memory" {
   default     = 2
 }
 
+variable "min_replicas" {
+  description = "Minimum number of container replicas"
+  type        = number
+  default     = 0
+}
+
+variable "max_replicas" {
+  description = "Maximum number of container replicas"
+  type        = number
+  default     = 5
+}
+
 variable "auto_deployments_enabled" {
   description = "Whether to automatically deploy new images when pushed to the repository"
   type        = bool

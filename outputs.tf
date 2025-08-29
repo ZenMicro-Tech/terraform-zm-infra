@@ -14,15 +14,6 @@ output "resource_group_name" {
 }
 
 # AWS IAM outputs for Bedrock access
-output "bedrock_role_arn" {
-  description = "ARN of the IAM role with Bedrock permissions"
-  value       = aws_iam_role.bedrock_role.arn
-}
-
-output "bedrock_policy_arn" {
-  description = "ARN of the Bedrock IAM policy"
-  value       = aws_iam_policy.bedrock_policy.arn
-}
 
 output "aws_access_key_for_bedrock" {
   description = "AWS Access Key ID for Bedrock access"

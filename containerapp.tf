@@ -119,6 +119,12 @@ resource "azurerm_container_app" "app" {
      cpu    = 0.25
       memory = "0.5Gi"
 
+      # Trigger a new replica creation when credentials change
+      env {
+        name  = "CREDENTIAL_ROTATION_TRIGGER"
+        value = local.force_recreate_credentials
+      }
+
       # AWS Credentials for Bedrock access
       env {
         name        = "AWS_ACCESS_KEY_ID"

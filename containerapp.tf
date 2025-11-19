@@ -15,10 +15,6 @@ locals {
       value = var.auth0_audience
     },
     {
-      name  = "BEDROCK_MODEL_ID"
-      value = var.bedrock_model_id
-    },
-    {
       name  = "BEDROCK_AGENT_ID"
       value = aws_bedrockagent_agent.infrastructure_agent.id
     },
@@ -65,6 +61,10 @@ locals {
     {
       name  = "LAMBDA_EXECUTION_ROLE_ARN"
       value = aws_iam_role.lambda_execution_role.arn
+    },
+    {
+      name  = "NEXT_PUBLIC_GOOGLE_TAG_ID"
+      value = var.next_public_google_tag_id
     }
   ]
 }

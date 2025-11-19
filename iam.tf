@@ -69,12 +69,16 @@ resource "aws_iam_user_policy" "bedrock_direct_access" {
       {
         Action = [
           "bedrock:InvokeModel",
-          "bedrock-runtime:InvokeModel"
+          "bedrock:InvokeModelWithResponseStream",
+          "bedrock-runtime:InvokeModel",
+          "bedrock-runtime:InvokeModelWithResponseStream"
         ]
         Effect = "Allow"
         Resource = [
           "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0",
-          "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20240620-v1:0"
+          "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20240620-v1:0",
+          "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-haiku-20241022-v1:0",
+          "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20241022-v2:0"
         ]
       },
       # Limited reading permissions - only what's needed for model discovery

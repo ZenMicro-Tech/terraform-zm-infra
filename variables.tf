@@ -134,12 +134,6 @@ variable "auth0_audience" {
   #default     = "https://api.zenmicro.tech/"
 }
 
-variable "bedrock_model_id" {
-  description = "Bedrock Model ID"
-  type        = string
-  default     = "anthropic.claude-3-5-sonnet-20240620-v1:0"
-}
-
 variable "bedrock_agent_alias_id" {
   description = "Bedrock Agent Alias ID for container app environment"
   type        = string
@@ -165,6 +159,12 @@ variable "paypal_business_plan_id" {
 variable "paypal_premium_plan_id" {
   description = "PayPal Premium Plan ID"
   type        = string
+}
+
+variable "next_public_google_tag_id" {
+  description = "Google Tag Manager/Analytics ID"
+  type        = string
+  default     = ""
 }
 
 variable "credential_rotation_trigger" {

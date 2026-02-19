@@ -27,15 +27,17 @@ resource "aws_iam_role_policy_attachment" "bedrock_time_lambda_attachment" {
 }
 
 # AWS Service Operations Action Group
+# Only created for Bedrock Agent (not AgentCore)
 resource "aws_bedrockagent_agent_action_group" "infrastructure_actions" {
+  count                      = (var.enable_mcp_server && !var.agentcore_enabled) ? 1 : 0
   action_group_name          = "InfrastructureActions"
-  agent_id                   = aws_bedrockagent_agent.infrastructure_agent.id
+  agent_id                   = aws_bedrockagent_agent.infrastructure_agent[0].id
   agent_version              = "DRAFT"
   description                = "Actions for managing and querying infrastructure resources"
   skip_resource_in_use_check = true
-  
+
   action_group_executor {
-    lambda = aws_lambda_function.agent_action_function.arn
+    lambda = aws_lambda_function.mcp_function[0].arn
   }
 
   # Use function_schema with parameter definitions
@@ -95,15 +97,17 @@ resource "aws_bedrockagent_agent_action_group" "infrastructure_actions" {
   }
   
   depends_on = [
-    aws_lambda_function.agent_action_function,
+    aws_lambda_function.mcp_function,
     aws_iam_role_policy_attachment.bedrock_agent_lambda_attachment
   ]
 }
 
 # Time-specific action group for Bedrock agent
+# Only created for Bedrock Agent (not AgentCore)
 resource "aws_bedrockagent_agent_action_group" "time_actions" {
+  count             = var.agentcore_enabled ? 0 : 1
   action_group_name = "TimeActions"
-  agent_id          = aws_bedrockagent_agent.infrastructure_agent.id
+  agent_id          = aws_bedrockagent_agent.infrastructure_agent[0].id
   agent_version     = "DRAFT"
   description       = "Actions for getting current time information"
   

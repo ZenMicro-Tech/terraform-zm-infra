@@ -16,7 +16,7 @@ locals {
     },
     {
       name  = "BEDROCK_AGENT_ID"
-      value = aws_bedrockagent_agent.infrastructure_agent.id
+      value = var.agentcore_enabled ? "" : aws_bedrockagent_agent.infrastructure_agent[0].id
     },
     {
       name  = "BEDROCK_AGENT_ALIAS_ID"

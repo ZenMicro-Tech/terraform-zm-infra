@@ -63,6 +63,10 @@ locals {
       value = aws_iam_role.lambda_execution_role.arn
     },
     {
+      name  = "AGENTCORE_RUNTIME_ARN"
+      value = var.agentcore_enabled ? aws_bedrockagentcore_agent_runtime.zenMicro[0].agent_runtime_arn : ""
+    },
+    {
       name  = "NEXT_PUBLIC_GOOGLE_TAG_ID"
       value = var.next_public_google_tag_id
     }

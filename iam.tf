@@ -91,8 +91,19 @@ resource "aws_iam_user_policy" "bedrock_direct_access" {
           Resource = "*"
         }
       ],
-      # Only include agent-specific permissions when NOT using AgentCore
-      var.agentcore_enabled ? [] : [
+      # Agent permissions - depends on whether using classic Bedrock agent or AgentCore
+      var.agentcore_enabled ? [
+        {
+          Action = [
+            "bedrock-agentcore:InvokeAgentRuntime"
+          ]
+          Effect = "Allow"
+          Resource = [
+            aws_bedrockagentcore_agent_runtime.zenMicro[0].agent_runtime_arn,
+            "${aws_bedrockagentcore_agent_runtime.zenMicro[0].agent_runtime_arn}/runtime-endpoint/DEFAULT"
+          ]
+        }
+      ] : [
         {
           Action = [
             "bedrock:InvokeAgent",

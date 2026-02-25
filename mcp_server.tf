@@ -62,7 +62,7 @@ resource "aws_lambda_function_url" "mcp_function_url" {
   cors {
     allow_origins = ["*"]
     allow_methods = ["POST", "GET"]
-    allow_headers = ["Authorization", "Content-Type"]
+    allow_headers = ["authorization", "content-type"]
     max_age       = 86400
   }
 }

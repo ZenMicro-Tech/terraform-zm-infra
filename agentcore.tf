@@ -202,12 +202,12 @@ resource "aws_iam_role_policy_attachment" "agentcore_logs_attachment" {
 # AgentCore Memory
 resource "aws_bedrockagentcore_memory" "zenMicro" {
   count                = var.agentcore_enabled ? 1 : 0
-  name                 = "${var.agentcore_agent_name}_mem"
-  description          = "Memory for ${var.agentcore_agent_name} agent"
+  name                 = "${replace(var.app_name, "-", "_")}_${var.agentcore_agent_name}_mem"
+  description          = "Memory for ${var.app_name} ${var.agentcore_agent_name} agent"
   event_expiry_duration = 30
 
   tags = {
-    Name = "${var.agentcore_agent_name}_mem"
+    Name = "${var.app_name}-${var.agentcore_agent_name}_mem"
   }
 }
 
@@ -230,18 +230,18 @@ output "agentcore_code_object_key" {
 # CloudWatch Log Group for AgentCore
 resource "aws_cloudwatch_log_group" "agentcore_logs" {
   count             = var.agentcore_enabled ? 1 : 0
-  name              = "/aws/bedrock/agentcore/${var.agentcore_agent_name}"
+  name              = "/aws/bedrock/agentcore/${var.app_name}-${var.agentcore_agent_name}"
   retention_in_days = 7
 
   tags = {
-    Name = "${var.agentcore_agent_name}-logs"
+    Name = "${var.app_name}-${var.agentcore_agent_name}-logs"
   }
 }
 
 # Bedrock AgentCore Agent Runtime
 resource "aws_bedrockagentcore_agent_runtime" "zenMicro" {
   count              = var.agentcore_enabled ? 1 : 0
-  agent_runtime_name = var.agentcore_agent_name
+  agent_runtime_name = "${replace(var.app_name, "-", "_")}_${var.agentcore_agent_name}"
   role_arn           = aws_iam_role.agentcore_execution_role[0].arn
   description        = "ZenMicro Infrastructure Assistant AgentCore Runtime"
 

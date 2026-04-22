@@ -172,3 +172,49 @@ variable "credential_rotation_trigger" {
   type        = string
   default     = "2025-06-19-v1"
 }
+
+# MCP Server Configuration Variables
+
+variable "enable_mcp_server" {
+  description = "Enable MCP server deployment"
+  type        = bool
+  default     = true
+}
+
+variable "mcp_lambda_memory_size" {
+  description = "Memory allocation for MCP Lambda in MB"
+  type        = number
+  default     = 512
+}
+
+variable "mcp_lambda_timeout" {
+  description = "Timeout for MCP Lambda in seconds"
+  type        = number
+  default     = 900
+}
+
+variable "enable_mcp_api_gateway" {
+  description = "Enable API Gateway v2 for MCP (if false, only Lambda Function URL)"
+  type        = bool
+  default     = false
+}
+
+# AgentCore Configuration Variables
+
+variable "agentcore_enabled" {
+  description = "Enable Bedrock AgentCore agent deployment"
+  type        = bool
+  default     = true
+}
+
+variable "agentcore_agent_name" {
+  description = "Name of the AgentCore agent"
+  type        = string
+  default     = "zenMicro_Agent"
+}
+
+variable "agentcore_runtime_type" {
+  description = "Runtime type for AgentCore (e.g., PYTHON_3_13)"
+  type        = string
+  default     = "PYTHON_3_13"
+}

@@ -34,17 +34,17 @@ resource "aws_iam_role" "bedrock_agent_role" {
 resource "aws_iam_policy" "bedrock_agent_lambda_policy" {
   name        = "${var.app_name}-bedrock-agent-lambda-policy"
   description = "Policy to allow Bedrock agent to invoke Lambda function"
-  
+
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
         Action = "lambda:InvokeFunction"
         Effect = "Allow"
-        Resource = [
-          aws_lambda_function.agent_action_function.arn,
-          "${aws_lambda_function.agent_action_function.arn}:*"
-        ]
+        Resource = var.enable_mcp_server ? [
+          aws_lambda_function.mcp_function[0].arn,
+          "${aws_lambda_function.mcp_function[0].arn}:*"
+        ] : []
       }
     ]
   })
@@ -129,7 +129,9 @@ resource "aws_iam_role_policy_attachment" "bedrock_agent_logs_attachment" {
 }
 
 # Use native Terraform resources for AWS Bedrock agent
+# Note: Disabled when AgentCore is enabled (use agentcore_enabled variable to switch)
 resource "aws_bedrockagent_agent" "infrastructure_agent" {
+  count                   = var.agentcore_enabled ? 0 : 1
   agent_name              = "${var.app_name}-agent"
   agent_resource_role_arn = aws_iam_role.bedrock_agent_role.arn
   foundation_model        = "us.anthropic.claude-3-7-sonnet-20250219-v1:0"
@@ -175,7 +177,6 @@ If you are still having issues, provide an explanation of the error to the user.
 EOT
 
   depends_on = [
-    aws_lambda_function.agent_action_function,
     aws_iam_role_policy_attachment.bedrock_agent_lambda_attachment,
     aws_iam_role_policy_attachment.bedrock_agent_model_attachment,
     aws_iam_role_policy_attachment.bedrock_agent_logs_attachment
@@ -185,7 +186,8 @@ EOT
 
 # Alias resource that references the prepared agent
 resource "aws_bedrockagent_agent_alias" "production" {
-  agent_id         = aws_bedrockagent_agent.infrastructure_agent.id
+  count            = var.agentcore_enabled ? 0 : 1
+  agent_id         = aws_bedrockagent_agent.infrastructure_agent[0].id
   agent_alias_name = "production"
   description      = "Production version of the infrastructure agent"
 
@@ -201,13 +203,16 @@ output "bedrock_agent_role_arn" {
 }
 
 output "lambda_function_arn" {
-  value = aws_lambda_function.agent_action_function.arn
+  value       = var.enable_mcp_server ? aws_lambda_function.mcp_function[0].arn : ""
+  description = "ARN of the Lambda function used for agent actions (MCP Lambda when enabled)"
 }
 
 output "bedrock_agent_id" {
-  value = aws_bedrockagent_agent.infrastructure_agent.id
+  value       = var.agentcore_enabled ? null : aws_bedrockagent_agent.infrastructure_agent[0].id
+  description = "Bedrock Agent ID (null if using AgentCore)"
 }
 
 output "bedrock_agent_alias_id" {
-  value = aws_bedrockagent_agent_alias.production.id
+  value       = var.agentcore_enabled ? null : aws_bedrockagent_agent_alias.production[0].id
+  description = "Bedrock Agent Alias ID (null if using AgentCore)"
 }

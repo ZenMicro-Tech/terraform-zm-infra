@@ -62,81 +62,35 @@ resource "aws_iam_role_policy_attachment" "lambda_basic_execution_attachment" {
   policy_arn = aws_iam_policy.lambda_basic_execution.arn
 }
 
-# Create a hash of all files in the lambda/aws_function directory
+# Agent action function now uses the MCP Lambda when enabled
+# This creates an alias that points to the MCP Lambda for Bedrock compatibility
 locals {
-  lambda_src_path = "${path.module}/lambda/aws_function"
-  # Include all files (not just Python files) to pick up the installed packages
-  lambda_src_files = fileset(local.lambda_src_path, "**/*")
+  # Use MCP Lambda when enabled, otherwise fall back to old aws_function
+  agent_action_function_name = var.enable_mcp_server ? (aws_lambda_function.mcp_function[0].function_name) : ""
+  agent_action_function_arn  = var.enable_mcp_server ? (aws_lambda_function.mcp_function[0].arn) : ""
 }
 
-# Archive file for Lambda function code
-data "archive_file" "lambda_zip" {
-  type        = "zip"
-  output_path = "${path.module}/lambda/build/aws_function.zip"
-  source_dir  = local.lambda_src_path
-  
-  # This ensures the archive is recreated when source files change
-  depends_on = [local.lambda_src_files]
-}
-
-# Lambda function resource
-resource "aws_lambda_function" "agent_action_function" {
-  function_name    = "${var.app_name}-agent-action"
-  filename         = data.archive_file.lambda_zip.output_path
-  source_code_hash = data.archive_file.lambda_zip.output_base64sha256  # This will trigger redeployment when code changes
-  role             = aws_iam_role.lambda_execution_role.arn
-  handler          = "src/lambda_function.lambda_handler"
-  runtime          = "python3.12"
-  timeout          = 30
-  memory_size      = 256
-  
-  environment {
-    variables = {
-      APP_NAME = var.app_name,
-      AWS_ACCOUNT_ID = data.aws_caller_identity.current.account_id,
-      CROSS_ACCOUNT_ROLE_NAME = "CrossAccountAccessRole",
-      # Extract domain from AUTH0_ISSUER_BASE_URL by removing "https://"
-      AUTH0_DOMAIN = replace(var.auth0_issuer_base_url, "https://", ""),
-      # Get AUTH0_AUDIENCE from the environment_variables list
-      AUTH0_AUDIENCE = var.auth0_audience,
-      # DynamoDB table name for user account lookup
-      DYNAMODB_USER_TABLE_NAME = aws_dynamodb_table.zenmicro_users.name
-    }
-  }
-  
-  tags = {
-    Name = "${var.app_name}-agent-action"
-  }
-}
-
-# Lambda function URL for invoking from Bedrock agent
-resource "aws_lambda_function_url" "agent_action_url" {
-  function_name      = aws_lambda_function.agent_action_function.function_name
-  authorization_type = "NONE"  # Consider "AWS_IAM" for production
-}
-
-# Lambda permission for Bedrock agent
+# Lambda permission for Bedrock agent (applied to MCP Lambda when enabled)
 resource "aws_lambda_permission" "bedrock_agent_invoke_permission" {
+  count         = var.enable_mcp_server ? 1 : 0
   statement_id  = "AllowBedrockAgentInvocation"
   action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.agent_action_function.function_name
+  function_name = aws_lambda_function.mcp_function[0].function_name
   principal     = "bedrock.amazonaws.com"
-  
-  # Optional: Restrict to a specific Bedrock agent
-  # source_arn = aws_bedrockagent_agent.infrastructure_agent.arn
 }
 
-# Output the Lambda function URL
+# Output the Lambda function details
 output "lambda_function_url" {
-  value = aws_lambda_function_url.agent_action_url.function_url
+  value       = var.enable_mcp_server ? aws_lambda_function_url.mcp_function_url[0].function_url : "MCP Server disabled"
+  description = "Lambda Function URL for agent action handler"
 }
 
-# Output information about the Lambda deployment
 output "lambda_deployment_info" {
-  value = {
-    function_name = aws_lambda_function.agent_action_function.function_name
-    last_modified = aws_lambda_function.agent_action_function.last_modified
-    version       = aws_lambda_function.agent_action_function.version
-    source_code_size = aws_lambda_function.agent_action_function.source_code_size
-  }
+  value = var.enable_mcp_server ? {
+    function_name    = aws_lambda_function.mcp_function[0].function_name
+    last_modified    = aws_lambda_function.mcp_function[0].last_modified
+    version          = aws_lambda_function.mcp_function[0].version
+    source_code_size = aws_lambda_function.mcp_function[0].source_code_size
+  } : null
+  description = "Deployment information for the agent action Lambda function"
 }

@@ -10,7 +10,7 @@ terraform {
     }
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = ">= 6.0"  # Updated to support Bedrock AgentCore
     }
     azapi = {
       source  = "azure/azapi"

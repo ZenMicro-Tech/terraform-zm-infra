@@ -61,48 +61,63 @@ resource "aws_iam_access_key" "bedrock_access_key" {
 resource "aws_iam_user_policy" "bedrock_direct_access" {
   name = "${var.app_name}-bedrock-direct-policy"
   user = aws_iam_user.bedrock_user.name
-  
+
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
-      # Foundation model access - limited to specific models
-      {
-        Action = [
-          "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream",
-          "bedrock-runtime:InvokeModel",
-          "bedrock-runtime:InvokeModelWithResponseStream"
-        ]
-        Effect = "Allow"
-        Resource = [
-          "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0",
-          "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20240620-v1:0",
-          "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-haiku-20241022-v1:0",
-          "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20241022-v2:0"
-        ]
-      },
-      # Limited reading permissions - only what's needed for model discovery
-      {
-        Action = [
-          "bedrock:ListFoundationModels"
-        ]
-        Effect = "Allow"
-        Resource = "*"
-      },
-      # Specific agent permissions - only for the exact agent being used
-      {
-        Action = [
-          "bedrock:InvokeAgent",
-          "bedrock-agent-runtime:InvokeAgent"
-        ]
-        Effect = "Allow"
-        Resource = [
-          "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent/${aws_bedrockagent_agent.infrastructure_agent.id}",
-          "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent-alias/${aws_bedrockagent_agent.infrastructure_agent.id}/${aws_bedrockagent_agent_alias.production.id}",
-          "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent-alias/${aws_bedrockagent_agent.infrastructure_agent.id}/TSTALIASID"
-        ]
-      }
-    ]
+    Statement = concat(
+      [
+        # Foundation model access - limited to specific models
+        {
+          Action = [
+            "bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream",
+            "bedrock-runtime:InvokeModel",
+            "bedrock-runtime:InvokeModelWithResponseStream"
+          ]
+          Effect = "Allow"
+          Resource = [
+            "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0",
+            "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20240620-v1:0",
+            "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-haiku-20241022-v1:0",
+            "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-5-sonnet-20241022-v2:0"
+          ]
+        },
+        # Limited reading permissions - only what's needed for model discovery
+        {
+          Action = [
+            "bedrock:ListFoundationModels"
+          ]
+          Effect = "Allow"
+          Resource = "*"
+        }
+      ],
+      # Agent permissions - depends on whether using classic Bedrock agent or AgentCore
+      var.agentcore_enabled ? [
+        {
+          Action = [
+            "bedrock-agentcore:InvokeAgentRuntime"
+          ]
+          Effect = "Allow"
+          Resource = [
+            aws_bedrockagentcore_agent_runtime.zenMicro[0].agent_runtime_arn,
+            "${aws_bedrockagentcore_agent_runtime.zenMicro[0].agent_runtime_arn}/runtime-endpoint/DEFAULT"
+          ]
+        }
+      ] : [
+        {
+          Action = [
+            "bedrock:InvokeAgent",
+            "bedrock-agent-runtime:InvokeAgent"
+          ]
+          Effect = "Allow"
+          Resource = [
+            "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent/${aws_bedrockagent_agent.infrastructure_agent[0].id}",
+            "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent-alias/${aws_bedrockagent_agent.infrastructure_agent[0].id}/${aws_bedrockagent_agent_alias.production[0].id}",
+            "arn:aws:bedrock:${var.aws_region_env}:${data.aws_caller_identity.current.account_id}:agent-alias/${aws_bedrockagent_agent.infrastructure_agent[0].id}/TSTALIASID"
+          ]
+        }
+      ]
+    )
   })
 }
 

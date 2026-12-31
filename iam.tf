@@ -3,14 +3,14 @@
 # Null resource for triggering credential recreation
 resource "null_resource" "credential_rotation_trigger" {
   triggers = {
-    # Change this timestamp to force credential recreation
+    # Change var.credential_rotation_trigger to force credential recreation
     rotate_credentials = local.force_recreate_credentials
   }
 }
 
 # Manual credential rotation trigger variable for forcing credential recreation
 locals {
-  force_recreate_credentials = timestamp()
+  force_recreate_credentials = var.credential_rotation_trigger
 }
 
 # Create IAM role for Bedrock access
@@ -51,7 +51,7 @@ resource "aws_iam_access_key" "bedrock_access_key" {
   
   lifecycle {
     replace_triggered_by = [
-      # This will recreate the access key when you change this timestamp
+      # This will recreate the access key when you change var.credential_rotation_trigger
       null_resource.credential_rotation_trigger.id
     ]
   }

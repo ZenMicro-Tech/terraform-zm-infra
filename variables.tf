@@ -167,6 +167,12 @@ variable "next_public_google_tag_id" {
   default     = ""
 }
 
+variable "aws_oidc_audience" {
+  description = "Audience of the Azure token the app exchanges for AWS credentials. Leave empty to use access keys only."
+  type        = string
+  default     = ""
+}
+
 variable "credential_rotation_trigger" {
   description = "Change this value to force recreation of AWS access credentials"
   type        = string

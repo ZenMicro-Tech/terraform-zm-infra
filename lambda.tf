@@ -6,7 +6,7 @@ resource "aws_iam_role" "lambda_execution_role" {
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Action = "sts:AssumeRole"
         Effect = "Allow"
@@ -21,7 +21,15 @@ resource "aws_iam_role" "lambda_execution_role" {
           AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:user/${aws_iam_user.bedrock_user.name}"
         }
       }
-    ]
+    ], local.app_oidc_enabled ? [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          AWS = aws_iam_role.app_role[0].arn
+        }
+      }
+    ] : [])
   })
 
   tags = {

@@ -1,7 +1,7 @@
 ### Azure Container Apps Configuration ###
 
 locals {
-  processed_environment_variables = [
+  processed_environment_variables = concat([
     {
       name  = "AUTH0_BASE_URL"
       value = "https://${var.domain_prefix}.zenmicro.tech"
@@ -70,7 +70,20 @@ locals {
       name  = "NEXT_PUBLIC_GOOGLE_TAG_ID"
       value = var.next_public_google_tag_id
     }
-  ]
+  ], local.app_oidc_enabled ? [
+    {
+      name  = "AWS_APP_ROLE_ARN"
+      value = aws_iam_role.app_role[0].arn
+    },
+    {
+      name  = "AWS_OIDC_AUDIENCE"
+      value = var.aws_oidc_audience
+    },
+    {
+      name  = "AZURE_CLIENT_ID"
+      value = azurerm_user_assigned_identity.app_identity.client_id
+    }
+  ] : [])
 }
 
 # Resource Group for Container Apps
